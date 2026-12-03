@@ -34,12 +34,24 @@ inputs:
     - name: output_keywords
       type: string
       description: 用户指定的文件名关键词；未提供时由技能提取 2-4 个关键词
+    - name: output_format
+      type: string
+      default: markdown
+      description: 默认仅输出 markdown；用户明确要求时输出离线单文件 html（含静态内联 SVG）
+    - name: diagram_syntax
+      type: string
+      default: mermaid
+      description: Markdown 图形语法；默认 mermaid，用户指定或追求架构排版时可选 d2
 
 outputs:
   primary:
     type: markdown_file
     path: "{keywords}.md"
-    description: 带 YAML frontmatter 的中文分析文章
+    description: 带 YAML frontmatter 的中文分析文章，按需含 Mermaid/D2 图形块
+  optional_html:
+    type: html_file
+    path: "{keywords}.html"
+    description: 用户按需触发的离线单文件 HTML，图形通过手写内联 SVG 或 mmdc 静态编译为内联 SVG
   frontmatter:
     required:
       - title
@@ -86,6 +98,7 @@ constraints:
   no_fabricated_data_or_sources: true
   avoid_ai_cliches: true
   final_output_must_be_file_backed: true
+  diagrams_optional_and_restrained: max 1-2 diagrams, 5-10 nodes each
 
 quality_gates:
   - 观点是否能用一句话说清楚
@@ -95,6 +108,7 @@ quality_gates:
   - 是否有一次换角度验证和一次诚实让步
   - 结尾是否是新发现而不是摘要
   - 是否像对一个脆弱但聪明的朋友说话
+  - 有图时是否仅用于文字难表达的结构，且图与正文不重复、SVG 离线无裁切
 
 resource_budget:
   max_skill_context_lines: 180
